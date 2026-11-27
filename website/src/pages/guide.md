@@ -1,3 +1,9 @@
+---
+layout: ../layouts/GuideLayout.astro
+pageTitle: "Make it yours"
+description: "Map buttons and wheel actions, select a display, and adjust pen pressure."
+---
+
 # Make it yours
 
 Use the settings window for everyday changes. **Save changes** applies a complete profile;
@@ -5,7 +11,7 @@ Use the settings window for everyday changes. **Save changes** applies a complet
 
 ## Buttons and wheel
 
-![Buttons and wheel settings](assets/screenshots/buttons.png)
+![Buttons and wheel settings](/assets/screenshots/buttons.png)
 
 Click a control on the original tablet diagram, select one below it, or press the physical button.
 A blue outline marks the selection; green highlights show live activity. The four numbered keys
@@ -32,7 +38,7 @@ uvx tabletkey config output --enable
 
 ## Pen and display
 
-![Pen and display settings](assets/screenshots/area.png)
+![Pen and display settings](/assets/screenshots/area.png)
 
 Choose a monitor, all enabled monitors, and an orientation. Drag the active area's corners to resize,
 drag inside to move it, or drag outside to draw a new rectangle. **Use the whole tablet** resets it.
@@ -54,7 +60,7 @@ Malformed or concurrently edited configuration is rejected rather than overwritt
 
 ## Pressure
 
-![Pressure response settings](assets/screenshots/pressure.png)
+![Pressure response settings](/assets/screenshots/pressure.png)
 
 The time graph separates raw sensor pressure from actual mapped pressure over the last ten seconds.
 The response graph previews how the current controls would map sensor input; unsaved edits affect
@@ -75,7 +81,7 @@ reported diagnostically; the app does not silently redefine the sensor maximum.
 
 ## Pen detection
 
-![Pen detection settings with no fabricated live measurements](assets/screenshots/detection.png)
+![Pen detection settings with no fabricated live measurements](/assets/screenshots/detection.png)
 
 Detection is binary. The tab shows hover/contact, recent detection transitions, last-report age,
 reports in the last second, the largest processing gap during detection, and virtual-pen proximity.

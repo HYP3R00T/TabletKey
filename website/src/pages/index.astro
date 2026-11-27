@@ -1,0 +1,82 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="TabletKey">
+  <div class="shell">
+    <section class="hero" aria-labelledby="your-tablet-your-shortcuts">
+      <div class="hero-copy">
+        <p class="device-label">VEIKK VO1060 <span>·</span> COSMIC Linux</p>
+        <h1 id="your-tablet-your-shortcuts">Your tablet.<br /><em>Your shortcuts.</em></h1>
+        <p class="lede">Map your keys and wheel, adjust pen pressure, and choose where your tablet writes. All from a standalone Linux driver and settings app.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="/getting-started/">Set up your tablet</a>
+          <a class="button" href="/guide/">Explore the controls</a>
+        </div>
+      </div>
+      <figure class="product-shot">
+        <img src="/assets/screenshots/buttons.png" width="1100" height="790" alt="TabletKey settings with the VO1060 controls diagram and button action editor" fetchpriority="high" />
+        <figcaption>Buttons &amp; wheel in TabletKey</figcaption>
+      </figure>
+    </section>
+
+    <section class="quick-start" aria-labelledby="a-small-command-a-useful-window">
+      <div>
+        <h2 id="a-small-command-a-useful-window">Get up and running</h2>
+        <p>Set up device access once. Connect your tablet, open TabletKey, and click <strong>Start driver</strong>.</p>
+        <p class="secondary-links"><a href="/getting-started/#what-the-one-time-setup-changes">What setup changes</a><a href="/getting-started/#from-source">Run from source</a></p>
+      </div>
+      <div class="terminal">
+        <pre><code>uvx tabletkey setup --install
+uvx tabletkey</code></pre>
+        <button type="button" hidden>Copy</button>
+        <span class="sr-only" role="status"></span>
+      </div>
+    </section>
+
+    <section class="features" aria-label="Tablet settings">
+      <div>
+        <h2>Buttons &amp; wheel</h2>
+        <p>Press a physical key to find its mapping. Pick an action or record your own shortcut.</p>
+        <a href="/guide/#buttons-and-wheel">Map your controls</a>
+      </div>
+      <div>
+        <h2>Pen pressure</h2>
+        <p>Compare sensor pressure with the pressure TabletKey outputs. Shape the response with a curve or a comfortable stroke.</p>
+        <a href="/guide/#pressure">Adjust pressure</a>
+      </div>
+      <div>
+        <h2>Display &amp; area</h2>
+        <p>Pick a display and drag out an active area. Watch the pen detection timeline when diagnosing a dropout.</p>
+        <a href="/guide/#pen-and-display">Set your active area</a>
+      </div>
+    </section>
+
+    <section class="compatibility" aria-labelledby="compatibility">
+      <h2 id="compatibility">Compatibility</h2>
+      <p>TabletKey targets the <strong>VEIKK Voila VO1060</strong> (<code>2feb:000b</code>) on COSMIC Wayland and runs independently of OpenTabletDriver. Tilt, per-app profiles, and other tablet models are outside the current scope.</p>
+      <p class="secondary-links"><a href="/getting-started/#desktop-compatibility">Desktop requirements</a><a href="https://github.com/HYP3R00T/TabletKey/blob/main/docs/designs/vo1060.md#hardware-evidence">What’s verified</a><a href="/troubleshooting/">Get help</a></p>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const terminal = document.querySelector(".terminal");
+  const button = terminal?.querySelector("button");
+  const command = terminal?.querySelector("code");
+  const status = terminal?.querySelector('[role="status"]');
+
+  if (button && command && status && navigator.clipboard) {
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(command.textContent ?? "");
+        button.textContent = "Copied";
+        status.textContent = "Commands copied.";
+      } catch {
+        button.textContent = "Try again";
+        status.textContent = "Could not copy. Select the commands to copy them manually.";
+      }
+    });
+  }
+</script>

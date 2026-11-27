@@ -1,13 +1,10 @@
 # TabletKey
 
-Standalone Python/uv driver for the VEIKK VO1060 on COSMIC/Linux. Scope is this device, not a general tablet driver.
+Standalone Python/uv driver and settings app for the VEIKK VO1060 on COSMIC/Linux. Keep the driver scoped to USB `2feb:000b`.
 
-- Read README.md for runnable commands and current status; docs/hardware.md owns protocol evidence and the investigation plan.
-- Keep confirmed hardware evidence separate from inferred decoding and proposed features.
-- Driver startup explicitly initializes the VO1060 and grabs only its native input nodes. Diagnostics stay read-only. Never silently change input permissions or install services.
-- Refuse concurrent OTD operation. The explicit --replace-otd option pauses its user service; do not disable or uninstall OTD without authorization.
-- Access only target USB 2feb:000b; never record unrelated keyboard input.
-- Keep raw captures under ignored captures/. Do not commit captures or proprietary Windows binaries without explicit authorization.
-- Validate changes with uv run pytest, uv run ruff check ., uv run ruff format --check ., and uv run ty check.
-- Maintain CHANGELOG.md by hand for user-visible changes; follow docs/changelog.md.
-- No commits, pushes, publishing, or deployment without explicit user authorization.
+- Use the [README](README.md) for user entry points, [development](docs/development.md) for commands and maintenance, [designs](docs/designs/SITEMAP.md) for design decisions, and [hardware evidence](docs/designs/vo1060.md#hardware-evidence) for protocol and physical validation.
+- Keep observed evidence separate from inferred decoding, implemented behavior, and proposals.
+- Driver startup explicitly initializes the target and grabs only its native input nodes. Diagnostics stay read-only. Never access other USB devices, record unrelated keyboard input, silently change input permissions, or install services.
+- Refuse concurrent OpenTabletDriver (OTD) operation. The explicit `--replace-otd` option pauses its user service. Disabling or uninstalling OTD requires authorization.
+- Keep raw captures under ignored `captures/`. Committing captures or proprietary Windows binaries requires explicit authorization.
+- Commits, pushes, publishing, and deployment require explicit authorization.

@@ -15,7 +15,7 @@ from tabletkey.pressure import PressureSettings  # noqa: E402
 
 
 def main() -> None:
-    destination = Path(__file__).resolve().parents[1] / "docs/assets/screenshots"
+    destination = Path(__file__).resolve().parents[1] / "website/public/assets/screenshots"
     destination.mkdir(parents=True, exist_ok=True)
     app = QApplication.instance() or QApplication([])
     with (

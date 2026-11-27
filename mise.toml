@@ -21,8 +21,8 @@ _.file = ".env"  # for sensitive data
 pya = "source ./.venv/bin/activate"
 
 [tasks.docs]
-run = "uvx zensical serve"
-description = "Serve the documentation locally"
+run = "npm --prefix website run dev"
+description = "Serve the TabletKey website locally"
 
 [tasks.sync]
 run = "uv sync --upgrade"

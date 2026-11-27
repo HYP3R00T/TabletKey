@@ -1,0 +1,24 @@
+---
+import type { MarkdownLayoutProps } from "astro";
+import BaseLayout from "./BaseLayout.astro";
+
+type Props = MarkdownLayoutProps<{ pageTitle: string; description: string }>;
+const { frontmatter, headings } = Astro.props;
+const sections = headings.filter(({ depth }) => depth === 2);
+---
+
+<BaseLayout title={frontmatter.pageTitle} description={frontmatter.description}>
+  <div class="shell reading-layout">
+    <aside class="contents">
+      <nav aria-label="On this page">
+        <p>On this page</p>
+        <ul>
+          {sections.map(({ slug, text }) => <li><a href={`#${slug}`}>{text}</a></li>)}
+        </ul>
+      </nav>
+    </aside>
+    <article class="prose">
+      <slot />
+    </article>
+  </div>
+</BaseLayout>

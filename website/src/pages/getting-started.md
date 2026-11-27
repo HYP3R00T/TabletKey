@@ -1,3 +1,9 @@
+---
+layout: ../layouts/GuideLayout.astro
+pageTitle: "Get your tablet ready"
+description: "Install TabletKey and configure your first VEIKK VO1060 profile."
+---
+
 # Get your tablet ready
 
 Welcome to TabletKey. Connect your **VEIKK Voila VO1060**, open the app, and make its controls your own.
@@ -6,8 +12,7 @@ Welcome to TabletKey. Connect your **VEIKK Voila VO1060**, open the app, and mak
 
 TabletKey supports the **VEIKK Voila VO1060 (USB `2feb:000b`) on COSMIC Wayland**.
 Pen and monitor mapping use COSMIC's desktop integration. Other Linux desktops and tablet models
-are not currently supported. The [architecture guide](architecture.md#desktop-integration) explains
-what broader desktop support would involve.
+are not currently supported.
 
 ## Before you start
 
@@ -20,14 +25,14 @@ what broader desktop support would involve.
 PySide6 Essentials provides the window; evdev provides virtual input. They are Python dependencies installed
 with the package. On platforms without a matching evdev wheel, a C compiler and Python development
 headers are needed. uv-managed Python includes its own headers. Qt may also require distribution
-libraries—see [troubleshooting](troubleshooting.md) if the GUI cannot open.
+libraries—see [troubleshooting](/troubleshooting/) if the GUI cannot open.
 
 ## Open the app
 
-With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), run the one-time setup,
-then open settings:
+With [uv installed](https://docs.astral.sh/uv/getting-started/installation/), preview the device permissions, install them once, then open settings.
 
 ```sh
+uvx tabletkey setup
 uvx tabletkey setup --install
 uvx tabletkey
 ```
@@ -69,7 +74,7 @@ uv run tabletkey
 
 It does not install a login service, add you to the input group, grant other physical keyboard access,
 or remove another tablet driver. Run TabletKey itself as your normal desktop user, not with sudo.
-If access still fails, unplug/replug the tablet and run `uvx tabletkey doctor`.
+If access still fails, unplug/replug the tablet, run `uvx tabletkey doctor`, and see [permission troubleshooting](/troubleshooting/#permission-denied-or-no-uinput-access).
 
 ## Set up your first profile
 

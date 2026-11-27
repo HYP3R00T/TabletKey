@@ -1,3 +1,9 @@
+---
+layout: ../layouts/GuideLayout.astro
+pageTitle: "Troubleshooting"
+description: "Diagnose TabletKey startup, permission, display, and pen issues."
+---
+
 # When something gets in the way
 
 Start with a read-only check:
@@ -9,7 +15,7 @@ uvx tabletkey daemon status
 
 From a source checkout, use `uv run tabletkey` instead of `uvx tabletkey`.
 Status distinguishes the process, USB connection, initialisation, virtual pen, and mapped output.
-A process can be running while output is unavailable.
+A process can be running while output is unavailable. For first-time setup, follow [Get started](/getting-started/).
 
 ## “Tablet not detected”
 

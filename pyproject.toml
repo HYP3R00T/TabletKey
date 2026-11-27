@@ -46,4 +46,4 @@ addopts = "-ra"
 testpaths = ["tests"]
 
 [tool.uv.build-backend]
-source-include = ["docs/**", "tools/**", "tests/**", "zensical.toml", "AGENTS.md", ".python-version", "CHANGELOG.md"]
+source-include = ["docs/**", "tools/**", "tests/**", "AGENTS.md", ".python-version", "CHANGELOG.md"]

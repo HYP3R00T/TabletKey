@@ -1,4 +1,4 @@
-name: Documentation
+name: Website
 
 on:
   pull_request:
@@ -6,37 +6,52 @@ on:
       - master
       - main
     paths:
-      - docs/**
+      - website/**
+      - docs/designs/vo1060.md
       - .github/workflows/docs.yml
-      - zensical.toml
   push:
     branches:
       - master
       - main
     paths:
-      - docs/**
+      - website/**
+      - docs/designs/vo1060.md
       - .github/workflows/docs.yml
-      - zensical.toml
 
 permissions:
   contents: read
 
 jobs:
   build:
+    name: Build and verify website
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
 
     steps:
       - uses: actions/checkout@v7
-      - name: Install uv
-        uses: astral-sh/setup-uv@v8.3.2
-      - run: uvx zensical build --clean
-      - name: Upload documentation artifact
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Build Astro
+        run: npm run build
+      - name: Verify Pages output
+        run: npm run verify
+      - name: Upload Pages artifact
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
         with:
-          path: site
+          path: website/dist
 
   deploy:
+    name: Deploy GitHub Pages
     if: github.event_name == 'push'
     needs: build
     permissions:

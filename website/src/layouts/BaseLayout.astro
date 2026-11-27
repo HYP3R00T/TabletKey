@@ -1,0 +1,77 @@
+---
+import "@fontsource-variable/inter";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/space-grotesk";
+import "../styles/site.css";
+
+interface Props {
+  title: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  noindex = false,
+  description = "A standalone Linux driver and settings app for the VEIKK Voila VO1060 on COSMIC.",
+} = Astro.props;
+const pageTitle = title === "TabletKey" ? title : `${title} | TabletKey`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const repository = "https://github.com/HYP3R00T/TabletKey";
+const navigation = [
+  { href: "/getting-started/", label: "Get started" },
+  { href: "/guide/", label: "User guide" },
+  { href: "/troubleshooting/", label: "Troubleshooting" },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:title" content={pageTitle} />
+        <meta property="og:description" content={description} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:image" content={new URL("/assets/screenshots/buttons.png", canonical)} />
+      </>
+    )}
+    <title>{pageTitle}</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href="/" aria-label="TabletKey home">
+          <span class="wordmark-symbol" aria-hidden="true"></span>
+          TabletKey
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          {navigation.map(({ href, label }) => (
+            <a href={href} aria-current={Astro.url.pathname === href ? "page" : undefined}>{label}</a>
+          ))}
+        </nav>
+        <a class="source-link" href={repository}>GitHub</a>
+      </div>
+    </header>
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <div>
+          <a class="wordmark" href="/">TabletKey</a>
+          <p>Independent project. MIT licensed.</p>
+        </div>
+        <nav aria-label="Project links">
+          <a href={`${repository}/issues`}>Report an issue</a>
+          <a href="https://pypi.org/project/tabletkey/">PyPI</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>
