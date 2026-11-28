@@ -15,7 +15,7 @@ lockfile = true
 enter = "bash ./scripts/enter_project.sh"
 
 [env]
-_.file = ".env"  # for sensitive data
+_.file = ".env" # for sensitive data
 
 [shell_alias]
 pya = "source ./.venv/bin/activate"
@@ -27,3 +27,7 @@ description = "Serve the TabletKey website locally"
 [tasks.sync]
 run = "uv sync --upgrade"
 description = "Sync and upgrade packages"
+
+[tasks.install-cli]
+run = "uv tool install --editable ."
+description = "Install the local TabletKey for use from any directory"
