@@ -14,12 +14,14 @@ from collections import deque
 from concurrent.futures import Future, ThreadPoolExecutor
 from contextlib import suppress
 from logging.handlers import RotatingFileHandler
+from threading import Event
 
 from evdev.uinput import UInputError
 
 from tabletkey import device
 from tabletkey.config import Settings, load_settings, save_settings
 from tabletkey.displays import detect_displays
+from tabletkey.hyprland import PenRoute, RouteInvalidatedError, is_hyprland
 from tabletkey.ipc import receive, request, runtime_dir, send, status
 from tabletkey.output import Output
 from tabletkey.pen import PenOutput, decode_pen, reported_pressure
@@ -54,6 +56,9 @@ class Daemon:
         self.display_future: Future | None = None
         self.output_generation = 0
         self.future_generation = 0
+        self.display_generation = 0
+        self.output_cancel = Event()
+        self.hyprland_route_error: str | None = None
         self.next_display_scan = 0.0
         self.output_error: str | None = None
         self.device_error: str | None = None
@@ -100,6 +105,7 @@ class Daemon:
 
     def close_output(self) -> None:
         self.output_generation += 1
+        self.output_cancel.set()
         pen, self.pen_output = self.pen_output, None
         if pen is not None:
             try:
@@ -171,66 +177,116 @@ class Daemon:
             self.device_error = message
 
     @staticmethod
-    def build_output(settings: Settings):
+    def build_output(settings: Settings, cancelled: Event):
+        if cancelled.is_set():
+            raise OSError("Tablet output setup was cancelled")
         output = Output(settings)
         pen = None
+        route = None
         displays = []
         try:
             if settings.pen.enabled:
-                displays = detect_displays()
+                if is_hyprland():
+                    route = PenRoute(cancelled)
+                displays = route.monitors() if route is not None else detect_displays()
                 pen = PenOutput(
-                    displays, settings.pen.display, settings.pen.area, settings.pen.rotation, settings.pen.pressure
+                    displays,
+                    settings.pen.display,
+                    settings.pen.area,
+                    settings.pen.rotation,
+                    settings.pen.pressure,
+                    route=route,
                 )
             return output, pen, displays
         except BaseException:
-            output.close()
-            if pen is not None:
-                pen.close()
+            if route is not None:
+                with suppress(OSError):
+                    route.close()
+            with suppress(OSError, UInputError):
+                output.close()
             raise
+
+    def block_hyprland_route(self, message: str) -> None:
+        self.close_output()
+        self.display_info = []
+        self.hyprland_route_error = self.output_error = message
+        LOG.warning(message)
 
     def ensure_output(self) -> None:
         if self.output_future is not None:
             if not self.output_future.done():
                 return
             future, self.output_future = self.output_future, None
+            current = self.future_generation == self.output_generation and bool(self.handles)
             try:
                 output, pen, displays = future.result()
-                if self.future_generation != self.output_generation or not self.handles:
-                    output.close()
+            except (OSError, ImportError, ValueError, UInputError) as exc:
+                if current:
+                    message = f"Standalone output unavailable: {exc}"
+                    if isinstance(exc, RouteInvalidatedError):
+                        self.block_hyprland_route(message)
+                    else:
+                        if message != self.output_error:
+                            LOG.warning(message)
+                        self.output_error = message
+                        self.next_output_retry = time.monotonic() + 3
+            else:
+                if not current:
                     if pen is not None:
-                        pen.close()
+                        with suppress(OSError, UInputError):
+                            pen.close()
+                    with suppress(OSError, UInputError):
+                        output.close()
                 else:
                     self.output, self.pen_output = output, pen
-                    self.display_info = [item.to_dict() for item in displays]
-                    self.output_error = None
-                    self.next_display_scan = time.monotonic() + 5
-                    LOG.info("Standalone output enabled (pen=%s)", pen is not None)
-            except (OSError, ImportError, ValueError, UInputError) as exc:
-                message = f"Standalone output unavailable: {exc}"
-                if message != self.output_error:
-                    LOG.warning(message)
-                self.output_error = message
-                self.next_output_retry = time.monotonic() + 3
+                    if self.check_hyprland_route():
+                        self.display_info = [item.to_dict() for item in displays]
+                        self.output_error = None
+                        self.next_display_scan = time.monotonic() + 5
+                        LOG.info("Standalone output enabled (pen=%s)", pen is not None)
         if not self.settings.output_enabled or not self.handles or self.output is not None:
+            return
+        if self.settings.pen.enabled and self.hyprland_route_error is not None:
+            self.output_error = self.hyprland_route_error
             return
         if time.monotonic() < self.next_output_retry:
             return
         self.next_output_retry = time.monotonic() + 3
         self.future_generation = self.output_generation
-        self.output_future = self.pool.submit(self.build_output, self.settings)
+        self.output_cancel = Event()
+        self.output_future = self.pool.submit(self.build_output, self.settings, self.output_cancel)
+
+    def check_hyprland_route(self) -> bool:
+        if self.pen_output is not None and self.pen_output.route is not None:
+            try:
+                self.pen_output.route.check_events()
+            except RouteInvalidatedError as exc:
+                self.block_hyprland_route(str(exc))
+                return False
+        return True
 
     def refresh_displays(self) -> None:
         if self.display_future is not None and self.display_future.done():
             future, self.display_future = self.display_future, None
-            try:
-                displays = [item.to_dict() for item in future.result()]
-                if self.pen_output is not None and displays != self.display_info:
-                    self.close_output()
-                    self.next_output_retry = 0
-            except (OSError, ValueError) as exc:
-                LOG.warning("Display refresh failed: %s", exc)
+            if self.display_generation == self.output_generation and self.pen_output is not None:
+                try:
+                    displays = [item.to_dict() for item in future.result()]
+                    if displays != self.display_info:
+                        if self.pen_output.route is not None:
+                            self.block_hyprland_route("Hyprland displays changed. Stop and start the TabletKey driver.")
+                        else:
+                            self.close_output()
+                            self.next_output_retry = 0
+                except (OSError, ValueError) as exc:
+                    if self.pen_output.route is not None:
+                        self.block_hyprland_route(
+                            f"Cannot verify Hyprland displays. Stop and start the TabletKey driver. {exc}"
+                        )
+                    else:
+                        LOG.warning("Display refresh failed: %s", exc)
         if self.pen_output is not None and self.display_future is None and time.monotonic() >= self.next_display_scan:
             self.next_display_scan = time.monotonic() + 5
+            self.display_generation = self.output_generation
             self.display_future = self.pool.submit(detect_displays)
 
     def shutdown(self) -> None:
@@ -264,6 +320,7 @@ class Daemon:
                 self.close_output()
 
     def poll_input(self) -> None:
+        self.check_hyprland_route()
         if self.pen_state is not None and self.last_pen_time and time.monotonic() - self.last_pen_time > PEN_TIMEOUT:
             self.clear_pen_detection("Report timeout")
         if self.pen_output is not None:

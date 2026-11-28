@@ -16,6 +16,17 @@ Run commands from the repository root with Python 3.12 or newer and [uv](https:/
 
 Run pytest, both Ruff checks, and ty for changes. [Mise](../mise.toml) provides local tooling and tasks. Its enter hook sets up the configured Git hooks when Prek is present. `mise run sync` upgrades dependencies as well as syncing the environment. CI runs [repository and Python checks](../.github/workflows/ci.yml) independently of device access. See [hardware evidence](designs/vo1060.md#hardware-evidence) for what still needs physical testing.
 
+## Hyprland pen prototype
+
+Run these commands from the checkout in the active Hyprland 0.56.2 Lua session. Use the desktop user with existing VO1060 access and stop OpenTabletDriver before starting TabletKey.
+
+1. Run `uv run tabletkey displays` to identify the connector you want to test. With two independent displays, choose the non-default one.
+2. Open `uv run tabletkey`. Stop any running TabletKey driver, then under **Pen & display**, enable the pen and choose that connector. Save the settings, start the driver, and wait for **output ready**.
+3. In a drawing app on that connector, hover over each corner and make a stroke from light to firm pressure. Check where the first stroke lands. A single display can verify pen operation and pressure. Use a second independent display to verify the selected-output binding.
+4. If the driver reports a blocked route, inspect `uv run tabletkey daemon status --json` for `output_error`. After a compositor reload or display change, stop and start the driver to establish a new route.
+
+The prototype supports one selected display at a time. The [Hyprland design](designs/hyprland.md#physical-acceptance-checks) records the physical acceptance checks before full reload recovery.
+
 ## Website and screenshots
 
 User-facing copy lives under [website/src/pages](../website/src/pages/). Install Node.js 26 and npm, then use these commands from the root. The [website lockfile](../website/package-lock.json) pins the Astro build dependencies.

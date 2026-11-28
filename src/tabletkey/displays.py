@@ -1,4 +1,4 @@
-"""Read COSMIC output geometry and route only TabletKey's virtual pens."""
+"""Read display geometry and manage TabletKey's COSMIC pen routes."""
 
 import fcntl
 import json
@@ -8,6 +8,8 @@ import subprocess
 import tempfile
 from dataclasses import asdict, dataclass
 from pathlib import Path
+
+from tabletkey.hyprland import detect_monitors, is_hyprland
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 PREFIX = "TabletKey VO1060 Pen / "
@@ -63,6 +65,8 @@ def parse_outputs(text: str) -> list[Display]:
 
 
 def detect_displays() -> list[Display]:
+    if is_hyprland():
+        return detect_monitors()
     try:
         result = subprocess.run(["cosmic-randr", "list"], capture_output=True, text=True, timeout=2, check=True)
     except (OSError, subprocess.SubprocessError) as exc:

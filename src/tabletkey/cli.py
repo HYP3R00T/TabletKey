@@ -209,7 +209,7 @@ def main(argv: list[str] | None = None) -> int:
 
 @config_app.command("display")
 def config_display(target: str = "auto") -> None:
-    """Map the pen to auto, all, or a COSMIC connector such as HDMI-A-1."""
+    """Map the pen to auto, all, or a display connector such as HDMI-A-1."""
     displays = detect_displays()
     if target not in ("auto", "all") and target not in {item.name for item in displays}:
         raise typer.BadParameter("Selected output is not enabled")
@@ -221,7 +221,7 @@ def config_display(target: str = "auto") -> None:
 
 @app.command("displays")
 def displays_command() -> None:
-    """List enabled COSMIC outputs and logical geometry."""
+    """List enabled outputs and logical geometry."""
     for display in detect_displays():
         typer.echo(f"{display.name}: {display.width}x{display.height} at {display.x},{display.y}")
 

@@ -7,6 +7,7 @@ from typing import Any
 from evdev import AbsInfo, UInput, ecodes
 
 from tabletkey.displays import Display, apply_routes
+from tabletkey.hyprland import PenRoute
 from tabletkey.pressure import SENSOR_MAX, PressureSettings, map_pressure
 from tabletkey.proximity import PEN_TIMEOUT
 
@@ -70,7 +71,14 @@ def map_point(event: PenEvent, displays: list[Display], area: tuple[float, float
 
 class PenOutput:
     def __init__(
-        self, displays: list[Display], target: str, area: tuple, rotation: int, pressure: PressureSettings | None = None
+        self,
+        displays: list[Display],
+        target: str,
+        area: tuple,
+        rotation: int,
+        pressure: PressureSettings | None = None,
+        *,
+        route: PenRoute | None = None,
     ) -> None:
         if target == "all":
             self.displays = list(displays)
@@ -85,7 +93,15 @@ class PenOutput:
         self.devices: dict[str, UInput] = {}
         self.active: UInput | None = None
         self.last_report = 0.0
-        apply_routes(self.displays)
+        self.route = route
+        if route is None:
+            apply_routes(self.displays)
+        else:
+            if len(self.displays) != 1:
+                raise ValueError(
+                    "The Hyprland pen prototype supports one monitor at a time. Select a specific monitor."
+                )
+            route.prepare()
         try:
             for display in self.displays:
                 capabilities: Any = {
@@ -98,11 +114,13 @@ class PenOutput:
                 }
                 self.devices[display.name] = UInput(
                     capabilities,
-                    name=display.pen_name,
+                    name=display.pen_name if route is None else route.pen_name,
                     vendor=0x1,
                     product=0x1060,
                     input_props=[ecodes.INPUT_PROP_DIRECT, ecodes.INPUT_PROP_POINTER],
                 )
+            if route is not None:
+                route.bind(self.displays[0])
         except BaseException:
             self.close()
             raise
@@ -138,7 +156,11 @@ class PenOutput:
 
     def close(self) -> None:
         try:
-            self.release()
+            if self.route is None:
+                self.release()
+            else:
+                self.active = None
+                self.route.close()
         finally:
             for device in self.devices.values():
                 device.close()

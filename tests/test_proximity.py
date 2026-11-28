@@ -58,6 +58,7 @@ def test_explicit_exit_releases_output_and_pressure_without_waiting_for_timeout(
             expire=lambda: None,
             close=lambda: None,
             active=None,
+            route=None,
         ),
     )
     worker.poll_input()

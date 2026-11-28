@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
 from tabletkey import daemon, ipc
 from tabletkey.config import Settings, load_settings
 from tabletkey.detection_widgets import DetectionPanel
+from tabletkey.hyprland import is_hyprland
 from tabletkey.pressure_widgets import PressurePanel
 from tabletkey.protocol import CONTROLS
 from tabletkey.ui_preferences import DEFAULT_KEY_ORDER, UiPreferences
@@ -74,7 +75,7 @@ class Window(QMainWindow):
         header.addStretch()
         self.start_button = QPushButton("Start driver")
         self.stop_button = QPushButton("Stop driver")
-        self.start_button.clicked.connect(lambda: self.execute(daemon.start, "Driver started."))
+        self.start_button.clicked.connect(lambda: self.execute(daemon.start, "Driver process started."))
         self.stop_button.clicked.connect(lambda: self.execute(daemon.stop, "Driver stopped."))
         header.addWidget(self.start_button)
         header.addWidget(self.stop_button)
@@ -209,7 +210,7 @@ class Window(QMainWindow):
         form.addWidget(self.pen_enabled)
         form.addWidget(QLabel("Where should the pen write?"))
         self.display_choice = QComboBox()
-        self.display_choice.addItem("Primary monitor", "auto")
+        self.display_choice.addItem("Automatic monitor" if is_hyprland() else "Primary monitor", "auto")
         self.display_choice.addItem("All enabled monitors", "all")
         for screen in QApplication.screens():
             if screen.name():
@@ -400,7 +401,7 @@ class Window(QMainWindow):
             apply_settings(settings)
             preferences.save()
 
-        self.execute(persist, "Changes saved. Your tablet is ready.")
+        self.execute(persist, "Changes saved.")
 
     def swap_wheel(self) -> None:
         first, second = self.bindings["wheel_01"], self.bindings["wheel_02"]

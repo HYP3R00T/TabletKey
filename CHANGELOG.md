@@ -2,6 +2,12 @@
 
 User-facing changes to TabletKey.
 
+## Unreleased
+
+### Added
+
+- Experimental pen routing to one selected display on Hyprland 0.56.2 with Lua configuration. Physical routing and pressure validation are pending.
+
 ## 0.1.0
 
 ### Added
